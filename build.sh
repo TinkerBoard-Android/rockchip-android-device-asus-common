@@ -38,7 +38,7 @@ BUILD_JOBS=16
 
 PACK_RELEASE=false
 
-BUILD_NUMBER="eng"-"$USER"-"$(date  +%Y%m%d.%H%M)"
+BUILD_NUMBER="${BUILD_NUMBER:-eng-$USER-$(date +%Y%m%d.%H%M)}"
 RELEASE_NAME=${TARGET_PRODUCT#"WW_"}
 RELEASE_NAME="$RELEASE_NAME"-Android14-"$BUILD_NUMBER"
 
@@ -245,6 +245,9 @@ if [ "$IS_VEHICLE" = true ]; then
 ./$LOGO_VEHICLE_PATH/pack_resource.sh ./$LOCAL_KERNEL_PATH/resource.img && cp resource.img ./$LOCAL_KERNEL_PATH/resource.img
 fi
 
+# Limit all sub-make jobs to BUILD_JOBS to prevent memory overuse
+export MAKEFLAGS="-j$BUILD_JOBS"
+
 # build android
 if [ "$BUILD_ANDROID" = true ] ; then
     echo BUILD_NUMBER=$BUILD_NUMBER
@@ -261,8 +264,11 @@ if [ "$BUILD_ANDROID" = true ] ; then
 
         if [ "$BUILD_AB_IMAGE" = true ] ; then
             echo "make ab image and generate ota package"
-            make installclean
-            make BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION -j$BUILD_JOBS 
+            echo "BUILD_JOBS=$BUILD_JOBS"
+            #make installclean
+            #make BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION -j$BUILD_JOBS
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS installclean
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
             # check the result of make
             if [ $? -eq 0 ]; then
                 echo "Build android ok!"
@@ -271,7 +277,8 @@ if [ "$BUILD_ANDROID" = true ] ; then
                 exit 1
             fi
 
-            make dist -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
+            #make dist -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS dist BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
             # check the result of make
             if [ $? -eq 0 ]; then
                 echo "Build android ok!"
@@ -289,8 +296,10 @@ if [ "$BUILD_ANDROID" = true ] ; then
             fi
         else
             echo "generate ota package"
-	    make installclean
-	    make BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION -j$BUILD_JOBS
+            #make installclean
+            #make BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION -j$BUILD_JOBS
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS installclean
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
             # check the result of make
             if [ $? -eq 0 ]; then
                 echo "Build android ok!"
@@ -298,7 +307,8 @@ if [ "$BUILD_ANDROID" = true ] ; then
                 echo "Build android failed!"
                 exit 1
             fi
-	    make dist -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
+            #make dist -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
+            build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS dist BUILD_NUMBER=$BUILD_NUMBER ASUS_CSC_BUILD_NUMBER=$ASUS_CSC_BUILD_NUMBER ASUS_PROJECT_VERSION=$ASUS_PROJECT_VERSION
             # check the result of make
             if [ $? -eq 0 ]; then
                 echo "Build android ok!"
@@ -319,13 +329,23 @@ if [ "$BUILD_ANDROID" = true ] ; then
         cp $OUT/$INTERNAL_OTA_PACKAGE_OBJ_TARGET $IMAGE_PATH/
     else # regular build without OTA
         echo "start build android"
-        make installclean
-        make BUILD_NUMBER=$BUILD_NUMBER -j$BUILD_JOBS
+        echo "BUILD_JOBS=$BUILD_JOBS"
+        #make installclean
+        #make BUILD_NUMBER=$BUILD_NUMBER -j$BUILD_JOBS
+        build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS installclean
+        build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS BUILD_NUMBER=$BUILD_NUMBER
         # check the result of make
         if [ $? -eq 0 ]; then
             echo "Build android ok!"
         else
             echo "Build android failed!"
+            exit 1
+        fi
+        build/soong/soong_ui.bash --make-mode -j$BUILD_JOBS dist BUILD_NUMBER=$BUILD_NUMBER
+        if [ $? -eq 0 ]; then
+            echo "Build android dist ok!"
+        else
+            echo "Build android dist failed!"
             exit 1
         fi
     fi
