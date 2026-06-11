@@ -22,10 +22,6 @@ PRODUCT_PACKAGES += \
     AsusDebugger \
     debugger.conf
 
-#DMClient
-PRODUCT_PACKAGES += \
-    DMClient
-
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 #TinkerConfig
