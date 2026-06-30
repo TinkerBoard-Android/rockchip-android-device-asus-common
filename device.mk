@@ -22,7 +22,7 @@ PRODUCT_PACKAGES += \
     AsusDebugger \
     debugger.conf
 
-DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
+DEVICE_PACKAGE_OVERLAYS += device/asus/common/overlay
 
 #TinkerConfig
 PRODUCT_PACKAGES += \
