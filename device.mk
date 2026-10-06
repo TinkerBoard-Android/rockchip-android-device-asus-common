@@ -34,10 +34,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     device/asus/common/prebuilts/KioskMode/privapp-permissions-com.asus.tinker_launcher.xml:system/etc/permissions/privapp-permissions-com.asus.tinker_launcher.xml
 
-ifeq ($(strip $(BOARD_SUPPORT_MODEM)),true)
-$(call inherit-product, device/asus/common/cellular/cellular.mk)
-endif
-
 # Include board-specific device.mk based on PRODUCT_ASUS_NAME (set by vendorsetup.sh)
 ifneq ($(strip $(PRODUCT_ASUS_NAME)),)
 $(call inherit-product, device/asus/tinker_board_3/device.mk)
