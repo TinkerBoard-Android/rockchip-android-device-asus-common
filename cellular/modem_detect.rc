@@ -1,0 +1,20 @@
+# The cellular modem is optional. modem_detect.sh sets vendor.modem.present.
+
+service vendor.modem_detect /vendor/bin/modem_detect.sh
+    class main
+    user root
+    group root
+    disabled
+    oneshot
+
+on post-fs-data
+    start vendor.modem_detect
+
+# No modem: rild would only block on the missing AT port. vendor.gnss_service is left alone:
+# its rc declares an interface, so hwservicemanager restarts it on demand anyway, and
+# GnssLocationProvider should still find an IGnss. Its Quectel library then logs a failed
+# connection to rild-nmea (which only exists while rild runs) every second at debug level;
+# hide those messages. liblog re-reads log.tag.<tag>, so this also applies to a running service.
+on property:vendor.modem.present=0
+    stop vendor.ril-daemon
+    setprop log.tag.gps_ql W

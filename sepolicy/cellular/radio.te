@@ -1,0 +1,2 @@
+# Android 16 phone process reads vendor.modem.present to detect a missing optional modem.
+get_prop(radio, vendor_system_public_prop)

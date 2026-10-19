@@ -95,6 +95,12 @@ DEVICE_MANIFEST_FILE += \
 BOARD_SEPOLICY_DIRS += \
     device/asus/common/sepolicy/cellular
 
+# The modem is optional: detect it at boot and publish vendor.modem.present so that the
+# Android 16 telephony stack does not wait for radio HALs that will never register.
+PRODUCT_COPY_FILES += \
+    device/asus/common/cellular/modem_detect.sh:$(TARGET_COPY_OUT_VENDOR)/bin/modem_detect.sh \
+    device/asus/common/cellular/modem_detect.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/modem_detect.rc
+
 # Get the long list of APNs
 PRODUCT_COPY_FILES += vendor/rockchip/common/phone/etc/apns-full-conf.xml:system/etc/apns-conf.xml
 PRODUCT_COPY_FILES += vendor/rockchip/common/phone/etc/spn-conf.xml:system/etc/spn-conf.xml

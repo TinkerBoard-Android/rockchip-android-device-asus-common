@@ -5,3 +5,4 @@
 /dev/mhi_QMI0                                   u:object_r:tty_device:s0
 /vendor/bin/hw/rild                             u:object_r:rild_exec:s0
 /dev/socket/rildOemHook                         u:object_r:rild_socket:s0
+/vendor/bin/modem_detect\.sh                    u:object_r:modem_detect_exec:s0

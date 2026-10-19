@@ -1,0 +1,18 @@
+# Detects the optional USB cellular modem and publishes vendor.modem.present.
+type modem_detect, domain;
+type modem_detect_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(modem_detect)
+
+allow modem_detect vendor_shell_exec:file rx_file_perms;
+allow modem_detect vendor_toolbox_exec:file rx_file_perms;
+allow modem_detect vendor_file:file execute_no_trans;
+
+# USB vendor id from sysfs, uptime from procfs
+r_dir_file(modem_detect, sysfs_usb)
+allow modem_detect sysfs:dir r_dir_perms;
+allow modem_detect sysfs:file r_file_perms;
+allow modem_detect proc_uptime:file r_file_perms;
+
+# Publish the result; the Android 16 phone process reads it.
+set_prop(modem_detect, vendor_system_public_prop)
