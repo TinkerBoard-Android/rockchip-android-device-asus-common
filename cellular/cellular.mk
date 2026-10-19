@@ -65,6 +65,19 @@ PRODUCT_PROPERTY_OVERRIDES += \
     persist.radio.multisim.config=ssss \
     persist.vendor.radio.rat_on=combine
 
+PRODUCT_VENDOR_PROPERTIES += ro.vendor.rilver.release=14
+
+# The system image (Android 16) reads vendor feature flags from /vendor/etc/permissions.
+# Without FEATURE_TELEPHONY, PhoneGlobals.onCreate() returns early and the phone/isub
+# services are never registered, so no data call is ever requested. This file declares
+# telephony, radio.access, subscription, gsm, calling, data and messaging.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml
+
+# libreference-ril.so reads the Android version to pick a RIL version and aborts
+# (strchr()==NULL -> memcpy overflow) on a major version without ".", such as the
+# framework's "16". The blob was patched to read ro.vendor.rilver.release instead of
+# ro.build.version.release; keep it at the Android release the blob was validated on.
 PRODUCT_COPY_FILES += \
     device/asus/common/cellular/libreference-ril.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/libreference-ril.so \
     device/asus/common/cellular/libril.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libril.so \
