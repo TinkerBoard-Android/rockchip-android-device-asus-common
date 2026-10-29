@@ -1,12 +1,20 @@
 LOCAL_PATH:= $(call my-dir)
+
+# The android16 system is built as TARGET_PRODUCT ssi_16_arm64, so pick the board files by
+# PRODUCT_ASUS_NAME (set by vendorsetup.sh). Without it the Tinker Board 1 (32-bit) files
+# were installed, which the 64-bit-only system cannot use.
+ASUS_DEBUGGER_PRODUCT := $(strip $(PRODUCT_ASUS_NAME))
+ifeq ($(ASUS_DEBUGGER_PRODUCT),)
+ASUS_DEBUGGER_PRODUCT := $(TARGET_PRODUCT)
+endif
 ###############################################################################
 include $(CLEAR_VARS)
 
 LOCAL_MODULE := AsusDebugger
 LOCAL_BUILT_MODULE_STEM := package.apk
-ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
+ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
 	LOCAL_SRC_FILES := config/Tinker_Board_2/$(LOCAL_MODULE).apk
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
         LOCAL_SRC_FILES := config/Tinker_Board_3N/$(LOCAL_MODULE).apk
 else
 	LOCAL_SRC_FILES := config/Tinker_Board/$(LOCAL_MODULE).apk
@@ -25,9 +33,9 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE := klogger
 LOCAL_CHECK_ELF_FILES := false
-ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
+ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
 	LOCAL_SRC_FILES := config/Tinker_Board_2/$(LOCAL_MODULE)
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
         LOCAL_SRC_FILES := config/Tinker_Board_3N/$(LOCAL_MODULE)
 else
 	LOCAL_SRC_FILES := config/Tinker_Board/$(LOCAL_MODULE)
@@ -45,9 +53,9 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE := tcpdump2
 LOCAL_CHECK_ELF_FILES := false
-ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
+ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
 	LOCAL_SRC_FILES := config/Tinker_Board_2/$(LOCAL_MODULE)
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
         LOCAL_SRC_FILES := config/Tinker_Board_3N/$(LOCAL_MODULE)
 else
 	LOCAL_SRC_FILES := config/Tinker_Board/$(LOCAL_MODULE)
@@ -65,9 +73,9 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE := asus-debugger-d
 LOCAL_CHECK_ELF_FILES := false
-ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
+ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
 	LOCAL_SRC_FILES := config/Tinker_Board_2/$(LOCAL_MODULE)
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
         LOCAL_SRC_FILES := config/Tinker_Board_3N/$(LOCAL_MODULE)
 else
 	LOCAL_SRC_FILES := config/Tinker_Board/$(LOCAL_MODULE)
@@ -83,56 +91,56 @@ include $(BUILD_PREBUILT)
 
 # Debugger_WifiOnly.conf might be different by branches.
 include $(CLEAR_VARS)
-#ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),rk3288))
+#ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),rk3288))
 #	LOCAL_MODULE := debugger.conf
 #else
 #	LOCAL_MODULE := debugger_WifiOnly.conf
 #endif
 LOCAL_MODULE := debugger.conf
 
-ifeq ($(TARGET_PRODUCT),CN_Zenbo)
+ifeq ($(ASUS_DEBUGGER_PRODUCT),CN_Zenbo)
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/CN/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/CN/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT),CN1_Zenbo)
+else ifeq ($(ASUS_DEBUGGER_PRODUCT),CN1_Zenbo)
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/CN1/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/CN1/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),nicola CN_Nicola))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),nicola CN_Nicola))
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/Nicola/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/Nicola/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT),rk3288)
+else ifeq ($(ASUS_DEBUGGER_PRODUCT),rk3288)
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/Tinker_Board/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/Tinker_Board/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),hugo TW_Hugo CN_Hugo HK_Hugo))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),hugo TW_Hugo CN_Hugo HK_Hugo))
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/Hugo/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/Hugo/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),Tinker_Board_3N Sanden_VM Sanden_CM Tinker_Board_3))
         ifeq ($(TARGET_BUILD_VARIANT),user)
                 LOCAL_SRC_FILES := config/Tinker_Board_3N/user/$(LOCAL_MODULE)
         else
                 LOCAL_SRC_FILES := config/Tinker_Board_3N/debug/$(LOCAL_MODULE)
         endif
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board_2 Tinker_Board_2))
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/Tinker_Board_2/user/$(LOCAL_MODULE)
 	else
 		LOCAL_SRC_FILES := config/Tinker_Board_2/debug/$(LOCAL_MODULE)
 	endif
-else ifeq ($(TARGET_PRODUCT), $(filter $(TARGET_PRODUCT),WW_Tinker_Board Tinker_Board))
+else ifeq ($(ASUS_DEBUGGER_PRODUCT), $(filter $(ASUS_DEBUGGER_PRODUCT),WW_Tinker_Board Tinker_Board))
 	ifeq ($(TARGET_BUILD_VARIANT),user)
 		LOCAL_SRC_FILES := config/Tinker_Board/user/$(LOCAL_MODULE)
 	else
