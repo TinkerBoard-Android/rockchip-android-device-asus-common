@@ -24,6 +24,11 @@ PRODUCT_PACKAGES += \
 
 DEVICE_PACKAGE_OVERLAYS += device/asus/common/overlay
 
+# The ssi system is built as ssi_16_arm64 and would otherwise win over the vendor/odm values
+# (ro.product.model "SSI 16 on ARM64" instead of "Tinker Board 3N"). Prefer vendor/odm.
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.product.property_source_order=odm,vendor,product,system_ext,system
+
 #TinkerConfig
 PRODUCT_PACKAGES += \
     TinkerConfig
