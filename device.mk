@@ -22,6 +22,15 @@ PRODUCT_PACKAGES += \
     AsusDebugger \
     debugger.conf
 
+# Board overlay first: the earlier overlay directory wins when both define the same resource.
+# The board .mk files are not loaded by the ssi product, so they are added from here.
+ifeq ($(strip $(PRODUCT_ASUS_NAME)),Tinker_Board_3N)
+DEVICE_PACKAGE_OVERLAYS += device/asus/tinker_board_3/Tinker_Board_3N/overlay
+else ifeq ($(strip $(PRODUCT_ASUS_NAME)),Sanden_CM)
+DEVICE_PACKAGE_OVERLAYS += device/asus/tinker_board_3/Sanden_CM/overlay
+else ifeq ($(strip $(PRODUCT_ASUS_NAME)),Sanden_VM)
+DEVICE_PACKAGE_OVERLAYS += device/asus/tinker_board_3/Sanden_VM/overlay
+endif
 DEVICE_PACKAGE_OVERLAYS += device/asus/common/overlay
 
 # The ssi system is built as ssi_16_arm64 and would otherwise win over the vendor/odm values
